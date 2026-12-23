@@ -1,0 +1,1250 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Planner</title>
+
+<style>
+/* =========================
+   見た目（CSS）
+========================= */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px 14px;
+  font-family: "Yu Gothic", "Meiryo", sans-serif;
+  background: #f2edff;
+  color: #383344;
+}
+
+.app {
+  max-width: 520px;
+  margin: auto;
+}
+
+header {
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-size: 26px;
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+.subtitle {
+  color: #81758f;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #e6ddf5;
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 15px rgba(90, 60, 130, 0.05);
+}
+
+h2 {
+  font-size: 18px;
+  margin: 0 0 16px;
+}
+
+h3 {
+  font-size: 15px;
+  margin: 0 0 10px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  border: 1px solid #d8cce9;
+  background: #f5f0ff;
+  color: #574278;
+  padding: 10px 13px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+button:hover {
+  background: #e7dcff;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #7654d8;
+  outline-offset: 3px;
+}
+
+.primary {
+  background: #7956cf;
+  color: white;
+  border-color: #7956cf;
+}
+
+.primary:hover {
+  background: #6341b3;
+}
+
+.small-button {
+  font-size: 12px;
+  padding: 7px 9px;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="number"],
+select {
+  border: 1px solid #d8cce9;
+  border-radius: 10px;
+  padding: 11px;
+  background: white;
+  color: #383344;
+  min-width: 0;
+}
+
+input[type="text"] {
+  width: 100%;
+}
+
+label {
+  font-size: 13px;
+}
+
+.muted {
+  color: #81758f;
+  font-size: 12px;
+}
+
+/* 今日の情報 */
+
+.today-box {
+  background: linear-gradient(135deg, #8a69d4, #b19ae8);
+  color: white;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.today-date {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.today-summary {
+  font-size: 25px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.today-sub {
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+/* タスク追加 */
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.input-row input {
+  flex: 1;
+}
+
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+/* カレンダー */
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.month-title {
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 12px;
+  padding: 7px 0;
+  color: #81758f;
+}
+
+.day {
+  height: 43px;
+  padding: 0;
+  border: none;
+  background: #faf8ff;
+  color: #383344;
+  position: relative;
+  font-size: 13px;
+}
+
+.day:hover {
+  background: #e8ddff;
+}
+
+.day.today {
+  border: 1px solid #7956cf;
+  font-weight: bold;
+}
+
+.day.selected {
+  background: #7956cf;
+  color: white;
+}
+
+.day.other {
+  color: #b7aebe;
+  background: white;
+}
+
+.day.has-task::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #a58ae7;
+}
+
+.day.selected.has-task::after {
+  background: white;
+}
+
+/* タスク一覧 */
+
+.task-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.task-toolbar input {
+  flex: 1;
+}
+
+#task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid #eee8f7;
+}
+
+.task-item:last-child {
+  border-bottom: none;
+}
+
+.task-check {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.task-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-name {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.done {
+  color: #9991a5;
+  text-decoration: line-through;
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.tag {
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+
+.high {
+  color: #b33455;
+  background: #ffe6eb;
+}
+
+.medium {
+  color: #8d5a12;
+  background: #fff0d5;
+}
+
+.low {
+  color: #684ca4;
+  background: #e8e2ff;
+}
+
+.completed-tag {
+  background: #eeeeee;
+  color: #666666;
+}
+
+.task-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.task-actions button {
+  padding: 7px 8px;
+  font-size: 12px;
+}
+
+.empty {
+  text-align: center;
+  color: #81758f;
+  padding: 25px 5px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.count {
+  font-size: 13px;
+  color: #81758f;
+  margin-top: 14px;
+}
+
+/* 勉強記録 */
+
+.study-total {
+  font-size: 30px;
+  font-weight: bold;
+  color: #7956cf;
+  margin: 8px 0;
+}
+
+.study-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.study-form input {
+  flex: 1;
+  width: 0;
+}
+
+.study-history {
+  margin-top: 16px;
+  border-top: 1px solid #eee8f7;
+  padding-top: 12px;
+}
+
+.study-history-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 7px 0;
+}
+
+.progress-bg {
+  height: 9px;
+  background: #eee7fa;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #9271d8;
+  width: 0;
+  transition: width 0.3s;
+}
+
+/* スマホ */
+
+@media (max-width: 390px) {
+  body {
+    padding: 14px 9px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .day {
+    height: 38px;
+  }
+
+  .task-actions {
+    flex-direction: column;
+  }
+
+  .input-row button {
+    padding: 10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="app">
+
+  <!-- =========================
+       今日の情報
+  ========================= -->
+
+  <header>
+    <h1>My Planner</h1>
+    <div class="subtitle">予定とタスクを、すっきり管理。</div>
+  </header>
+
+  <section class="today-box">
+    <div class="today-date" id="today-date"></div>
+    <div class="today-summary" id="today-summary"></div>
+    <div class="today-sub" id="today-sub"></div>
+  </section>
+
+  <!-- =========================
+       タスク追加
+  ========================= -->
+
+  <section class="card">
+    <h2>＋ タスクを追加</h2>
+
+    <form id="task-form">
+      <div class="input-row">
+        <input
+          type="text"
+          id="task-input"
+          placeholder="やることを入力"
+          aria-label="やることを入力"
+          autocomplete="off"
+        >
+        <button class="primary" type="submit">追加</button>
+      </div>
+
+      <div class="settings-row">
+        <label for="task-date">日付</label>
+        <input type="date" id="task-date">
+
+        <label for="task-priority">優先度</label>
+        <select id="task-priority">
+          <option value="medium">中</option>
+          <option value="high">高</option>
+          <option value="low">低</option>
+        </select>
+      </div>
+    </form>
+  </section>
+
+  <!-- =========================
+       カレンダー
+  ========================= -->
+
+  <section class="card">
+    <h2>カレンダー</h2>
+
+    <div class="calendar-header">
+      <button type="button" id="prev-month" aria-label="前の月">◀</button>
+      <span class="month-title" id="month-title"></span>
+      <button type="button" id="next-month" aria-label="次の月">▶</button>
+    </div>
+
+    <div class="calendar-grid">
+      <div class="weekday">日</div>
+      <div class="weekday">月</div>
+      <div class="weekday">火</div>
+      <div class="weekday">水</div>
+      <div class="weekday">木</div>
+      <div class="weekday">金</div>
+      <div class="weekday">土</div>
+    </div>
+
+    <div class="calendar-grid" id="calendar-days"></div>
+
+    <div class="settings-row">
+      <button type="button" id="go-today">今日に戻る</button>
+      <button type="button" id="show-all">全タスクを見る</button>
+    </div>
+
+    <p class="muted">● タスクがある日にはマークがつきます</p>
+  </section>
+
+  <!-- =========================
+       タスク一覧
+  ========================= -->
+
+  <section class="card">
+    <h2 id="task-heading">今日のタスク</h2>
+
+    <div class="task-toolbar">
+      <input
+        type="text"
+        id="search-input"
+        placeholder="タスクを検索"
+        aria-label="タスクを検索"
+      >
+
+      <select id="task-filter" aria-label="表示するタスク">
+        <option value="all">すべて</option>
+        <option value="active">未完了</option>
+        <option value="completed">完了済み</option>
+      </select>
+    </div>
+
+    <ul id="task-list"></ul>
+
+    <div id="empty-message" class="empty">
+      まだタスクがありません。<br>
+      上の欄から追加してみましょう。
+    </div>
+
+    <div id="task-count" class="count"></div>
+  </section>
+
+  <!-- =========================
+       勉強記録
+  ========================= -->
+
+  <section class="card">
+    <h2>勉強記録</h2>
+
+    <div class="muted">今週の勉強時間</div>
+
+    <div class="study-total">
+      <span id="weekly-total">0</span>
+      <span style="font-size:15px">分</span>
+    </div>
+
+    <div class="progress-bg">
+      <div class="progress-bar" id="study-progress"></div>
+    </div>
+
+    <div class="muted" id="study-progress-label"></div>
+
+    <div class="study-form">
+      <input type="date" id="study-date" aria-label="記録する日">
+
+      <input
+        type="number"
+        id="study-minutes"
+        min="0"
+        max="1440"
+        value="30"
+        aria-label="勉強時間（分）"
+      >
+
+      <button type="button" class="primary" id="save-study">
+        記録
+      </button>
+    </div>
+
+    <p class="muted">同じ日の記録は上書きされます。</p>
+
+    <div class="study-history">
+      <h3>今週の記録</h3>
+      <div id="study-history"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* =========================
+   動き（JavaScript）
+========================= */
+
+// HTMLの部品を取得
+const taskForm = document.getElementById("task-form");
+const taskInput = document.getElementById("task-input");
+const taskDate = document.getElementById("task-date");
+const taskPriority = document.getElementById("task-priority");
+
+const taskList = document.getElementById("task-list");
+const emptyMessage = document.getElementById("empty-message");
+const taskCount = document.getElementById("task-count");
+const taskHeading = document.getElementById("task-heading");
+
+const searchInput = document.getElementById("search-input");
+const taskFilter = document.getElementById("task-filter");
+
+const calendarDays = document.getElementById("calendar-days");
+const monthTitle = document.getElementById("month-title");
+
+const studyDate = document.getElementById("study-date");
+const studyMinutes = document.getElementById("study-minutes");
+const weeklyTotal = document.getElementById("weekly-total");
+const studyHistory = document.getElementById("study-history");
+
+// 今日の日付
+function getToday() {
+  const d = new Date();
+
+  return d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
+}
+
+// 日付を文字列にする
+function formatDate(date) {
+  return date.getFullYear() + "-" +
+    String(date.getMonth() + 1).padStart(2, "0") + "-" +
+    String(date.getDate()).padStart(2, "0");
+}
+
+// 今日の日付を初期設定
+taskDate.value = getToday();
+studyDate.value = getToday();
+
+// タスクデータ
+let tasks = [];
+
+// 勉強時間データ
+let studyRecords = {};
+
+// 選択中の日付
+let selectedDate = getToday();
+
+// 全タスク表示中かどうか
+let showAllTasks = false;
+
+// カレンダー表示年月
+let calendarYear = new Date().getFullYear();
+let calendarMonth = new Date().getMonth();
+
+// =========================
+// データの保存と読み込み
+// =========================
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem("purple-todos");
+
+    if (saved) {
+      const data = JSON.parse(saved);
+
+      if (Array.isArray(data)) {
+        tasks = data.filter(function(task) {
+          return task &&
+            typeof task.text === "string" &&
+            typeof task.completed === "boolean";
+        });
+
+        tasks.forEach(function(task) {
+          if (!task.date) {
+            task.date = getToday();
+          }
+
+          if (!task.priority) {
+            task.priority = "medium";
+          }
+
+          // 編集用のID
+          if (!task.id) {
+            task.id = Date.now() + Math.random();
+          }
+        });
+      }
+    }
+  } catch (error) {
+    tasks = [];
+  }
+
+  try {
+    const savedStudy = localStorage.getItem("purple-study");
+
+    if (savedStudy) {
+      const data = JSON.parse(savedStudy);
+
+      if (data && typeof data === "object" &&
+          !Array.isArray(data)) {
+        studyRecords = data;
+      }
+    }
+  } catch (error) {
+    studyRecords = {};
+  }
+}
+
+function saveTasks() {
+  try {
+    localStorage.setItem("purple-todos", JSON.stringify(tasks));
+  } catch (error) {
+    console.log("タスクを保存できませんでした");
+  }
+}
+
+function saveStudy() {
+  try {
+    localStorage.setItem("purple-study", JSON.stringify(studyRecords));
+  } catch (error) {
+    console.log("勉強記録を保存できませんでした");
+  }
+}
+
+// =========================
+// 今日の情報
+// =========================
+
+function renderToday() {
+  const today = getToday();
+
+  document.getElementById("today-date").textContent =
+    new Date().toLocaleDateString("ja-JP", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      weekday: "long"
+    });
+
+  const todayTasks = tasks.filter(function(task) {
+    return task.date === today;
+  });
+
+  const remaining = todayTasks.filter(function(task) {
+    return !task.completed;
+  }).length;
+
+  document.getElementById("today-summary").textContent =
+    remaining + " 件のタスクが残っています";
+
+  document.getElementById("today-sub").textContent =
+    "今日のタスク " + todayTasks.length +
+    " 件 / 完了 " +
+    (todayTasks.length - remaining) + " 件";
+}
+
+// =========================
+// タスクの追加
+// =========================
+
+taskForm.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const text = taskInput.value.trim();
+
+  if (text === "") {
+    taskInput.focus();
+    return;
+  }
+
+  tasks.push({
+    id: Date.now() + Math.random(),
+    text: text,
+    date: taskDate.value || getToday(),
+    priority: taskPriority.value,
+    completed: false
+  });
+
+  saveTasks();
+
+  taskInput.value = "";
+  taskInput.focus();
+
+  // 追加した日付のタスクを表示
+  selectedDate = taskDate.value || getToday();
+  showAllTasks = false;
+
+  renderAll();
+});
+
+// =========================
+// タスクの表示
+// =========================
+
+function renderTasks() {
+  taskList.replaceChildren();
+
+  let visibleTasks = tasks;
+
+  // 日付で絞り込む
+  if (!showAllTasks) {
+    visibleTasks = visibleTasks.filter(function(task) {
+      return task.date === selectedDate;
+    });
+  }
+
+  // 検索
+  const searchText = searchInput.value.trim().toLowerCase();
+
+  visibleTasks = visibleTasks.filter(function(task) {
+    return task.text.toLowerCase().includes(searchText);
+  });
+
+  // 完了状態で絞り込む
+  if (taskFilter.value === "active") {
+    visibleTasks = visibleTasks.filter(function(task) {
+      return !task.completed;
+    });
+  }
+
+  if (taskFilter.value === "completed") {
+    visibleTasks = visibleTasks.filter(function(task) {
+      return task.completed;
+    });
+  }
+
+  // 優先度が高いものを先に表示
+  const priorityOrder = {
+    high: 1,
+    medium: 2,
+    low: 3
+  };
+
+  visibleTasks.sort(function(a, b) {
+    if (a.completed !== b.completed) {
+      return a.completed ? 1 : -1;
+    }
+
+    return priorityOrder[a.priority] - priorityOrder[b.priority];
+  });
+
+  visibleTasks.forEach(function(task) {
+    const li = document.createElement("li");
+    li.className = "task-item";
+
+    // チェックボックス
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.className = "task-check";
+    checkbox.checked = task.completed;
+
+    checkbox.setAttribute(
+      "aria-label",
+      task.text + "を完了にする"
+    );
+
+    checkbox.addEventListener("change", function() {
+      task.completed = checkbox.checked;
+
+      saveTasks();
+      renderAll();
+    });
+
+    // タスク内容
+    const main = document.createElement("div");
+    main.className = "task-main";
+
+    const name = document.createElement("div");
+    name.className = "task-name";
+    name.textContent = task.text;
+
+    if (task.completed) {
+      name.classList.add("done");
+    }
+
+    const meta = document.createElement("div");
+    meta.className = "task-meta";
+
+    const dateTag = document.createElement("span");
+    dateTag.className = "tag";
+    dateTag.style.background = "#f3eff9";
+    dateTag.textContent = task.date;
+
+    const priorityTag = document.createElement("span");
+    priorityTag.className = "tag";
+
+    if (task.priority === "high") {
+      priorityTag.classList.add("high");
+      priorityTag.textContent = "優先度：高";
+    } else if (task.priority === "low") {
+      priorityTag.classList.add("low");
+      priorityTag.textContent = "優先度：低";
+    } else {
+      priorityTag.classList.add("medium");
+      priorityTag.textContent = "優先度：中";
+    }
+
+    meta.appendChild(dateTag);
+    meta.appendChild(priorityTag);
+
+    main.appendChild(name);
+    main.appendChild(meta);
+
+    // 編集・削除ボタン
+    const actions = document.createElement("div");
+    actions.className = "task-actions";
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "編集";
+    editButton.setAttribute(
+      "aria-label",
+      task.text + "を編集"
+    );
+
+    editButton.addEventListener("click", function() {
+      const newText = prompt("タスクの内容を編集", task.text);
+
+      if (newText === null) {
+        return;
+      }
+
+      if (newText.trim() === "") {
+        alert("空欄にはできません。");
+        return;
+      }
+
+      task.text = newText.trim();
+
+      saveTasks();
+      renderAll();
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "削除";
+
+    deleteButton.setAttribute(
+      "aria-label",
+      task.text + "を削除"
+    );
+
+    deleteButton.addEventListener("click", function() {
+      if (!confirm("このタスクを削除しますか？")) {
+        return;
+      }
+
+      tasks = tasks.filter(function(item) {
+        return item.id !== task.id;
+      });
+
+      saveTasks();
+      renderAll();
+    });
+
+    actions.appendChild(editButton);
+    actions.appendChild(deleteButton);
+
+    li.appendChild(checkbox);
+    li.appendChild(main);
+    li.appendChild(actions);
+
+    taskList.appendChild(li);
+  });
+
+  // 表示するタスクがない場合
+  if (visibleTasks.length === 0) {
+    emptyMessage.hidden = false;
+
+    emptyMessage.textContent =
+      tasks.length === 0
+        ? "まだタスクがありません。追加してみましょう。"
+        : "タスクがありません。検索条件を変えてみましょう。";
+  } else {
+    emptyMessage.hidden = true;
+  }
+
+  // 全体の件数
+  const remaining = tasks.filter(function(task) {
+    return !task.completed;
+  }).length;
+
+  const completed = tasks.length - remaining;
+
+  taskCount.textContent =
+    "未完了 " + remaining +
+    " 件 / 完了 " + completed +
+    " 件 / 全部で " + tasks.length + " 件";
+
+  // タイトル
+  if (showAllTasks) {
+    taskHeading.textContent = "すべてのタスク";
+  } else {
+    taskHeading.textContent = selectedDate + " のタスク";
+  }
+}
+
+// =========================
+// カレンダー
+// =========================
+
+function renderCalendar() {
+  calendarDays.replaceChildren();
+
+  monthTitle.textContent =
+    calendarYear + "年 " + (calendarMonth + 1) + "月";
+
+  const firstDay = new Date(
+    calendarYear,
+    calendarMonth,
+    1
+  ).getDay();
+
+  const daysInMonth = new Date(
+    calendarYear,
+    calendarMonth + 1,
+    0
+  ).getDate();
+
+  // 月初めの空白
+  for (let i = 0; i < firstDay; i++) {
+    const blank = document.createElement("div");
+    calendarDays.appendChild(blank);
+  }
+
+  // 日付ボタン
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateString =
+      calendarYear + "-" +
+      String(calendarMonth + 1).padStart(2, "0") + "-" +
+      String(day).padStart(2, "0");
+
+    const button = document.createElement("button");
+    button.className = "day";
+    button.textContent = day;
+
+    button.setAttribute(
+      "aria-label",
+      calendarYear + "年" +
+      (calendarMonth + 1) + "月" +
+      day + "日"
+    );
+
+    // 今日
+    if (dateString === getToday()) {
+      button.classList.add("today");
+    }
+
+    // 選択中
+    if (dateString === selectedDate) {
+      button.classList.add("selected");
+    }
+
+    // タスクの有無
+    const hasTask = tasks.some(function(task) {
+      return task.date === dateString;
+    });
+
+    if (hasTask) {
+      button.classList.add("has-task");
+    }
+
+    // 日付を選択
+    button.addEventListener("click", function() {
+      selectedDate = dateString;
+      taskDate.value = dateString;
+      showAllTasks = false;
+
+      renderAll();
+    });
+
+    calendarDays.appendChild(button);
+  }
+}
+
+// 前月
+document.getElementById("prev-month")
+  .addEventListener("click", function() {
+    calendarMonth--;
+
+    if (calendarMonth < 0) {
+      calendarMonth = 11;
+      calendarYear--;
+    }
+
+    renderCalendar();
+  });
+
+// 次月
+document.getElementById("next-month")
+  .addEventListener("click", function() {
+    calendarMonth++;
+
+    if (calendarMonth > 11) {
+      calendarMonth = 0;
+      calendarYear++;
+    }
+
+    renderCalendar();
+  });
+
+// 今日に戻る
+document.getElementById("go-today")
+  .addEventListener("click", function() {
+    selectedDate = getToday();
+
+    calendarYear = new Date().getFullYear();
+    calendarMonth = new Date().getMonth();
+
+    taskDate.value = selectedDate;
+    showAllTasks = false;
+
+    renderAll();
+  });
+
+// 全タスクを見る
+document.getElementById("show-all")
+  .addEventListener("click", function() {
+    showAllTasks = true;
+    renderTasks();
+  });
+
+// 検索
+searchInput.addEventListener("input", renderTasks);
+
+// フィルター
+taskFilter.addEventListener("change", renderTasks);
+
+// =========================
+// 勉強時間
+// =========================
+
+// 今週の月曜日を取得
+function getMonday(date) {
+  const d = new Date(date);
+  const day = d.getDay();
+
+  const diff = day === 0 ? 6 : day - 1;
+
+  d.setDate(d.getDate() - diff);
+
+  return d;
+}
+
+// 勉強時間の表示
+function renderStudy() {
+  const monday = getMonday(new Date());
+
+  let total = 0;
+
+  studyHistory.replaceChildren();
+
+  // 月曜日から日曜日まで
+  for (let i = 0; i < 7; i++) {
+    const date = new Date(monday);
+
+    date.setDate(monday.getDate() + i);
+
+    const key = formatDate(date);
+
+    const minutes = Number(studyRecords[key]) || 0;
+
+    total += minutes;
+
+    const row = document.createElement("div");
+    row.className = "study-history-row";
+
+    const left = document.createElement("span");
+    left.textContent =
+      date.getMonth() + 1 + "/" + date.getDate();
+
+    const right = document.createElement("span");
+    right.textContent = minutes + " 分";
+
+    row.appendChild(left);
+    row.appendChild(right);
+
+    studyHistory.appendChild(row);
+  }
+
+  weeklyTotal.textContent = total;
+
+  // 週10時間を目標にした進捗表示
+  const target = 600;
+
+  const percent = Math.min(total / target * 100, 100);
+
+  document.getElementById("study-progress").style.width =
+    percent + "%";
+
+  document.getElementById("study-progress-label").textContent =
+    "週10時間の目標まで " + Math.max(target - total, 0) + " 分";
+}
+
+// 勉強時間の記録
+document.getElementById("save-study")
+  .addEventListener("click", function() {
+    const date = studyDate.value;
+    const minutes = Number(studyMinutes.value);
+
+    if (!date) {
+      alert("日付を選択してください。");
+      return;
+    }
+
+    if (!Number.isFinite(minutes) ||
+        minutes < 0 ||
+        minutes > 1440 ||
+        studyMinutes.value.trim() === "") {
+      alert("0～1440分で入力してください。");
+      return;
+    }
+
+    // 同じ日の記録は上書き
+    studyRecords[date] = minutes;
+
+    saveStudy();
+    renderStudy();
+
+    alert("勉強時間を記録しました！");
+  });
+
+// =========================
+// まとめて更新
+// =========================
+
+function renderAll() {
+  renderTasks();
+  renderCalendar();
+  renderToday();
+}
+
+// =========================
+// 初期表示
+// =========================
+
+loadData();
+
+renderAll();
+renderStudy();
+
+taskInput.focus();
+
+</script>
+
+</body>
+</html>
